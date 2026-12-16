@@ -1,0 +1,83 @@
+name: reconcileos
+x-backend: &backend
+  image: reconcileos-backend
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  environment: &environment
+    DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+    ACCESS_TOKENS: ${ACCESS_TOKENS:?Set ACCESS_TOKENS in .env}
+    DEMO_TENANT: ${DEMO_TENANT:-}
+    DEMO_SESSION_SECRET: ${DEMO_SESSION_SECRET:-}
+    SEED_DEMO: ${SEED_DEMO:-0}
+    MODEL_BASE_URL: ${MODEL_BASE_URL:-https://integrate.api.nvidia.com/v1}
+    MODEL_ID: ${MODEL_ID:-}
+    MODEL_API_KEY: ${MODEL_API_KEY:-}
+    MODEL_TIMEOUT_SECONDS: ${MODEL_TIMEOUT_SECONDS:-15}
+    MODEL_STRUCTURED_RESPONSE: ${MODEL_STRUCTURED_RESPONSE:-0}
+    WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:3000}
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: reconcile
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: reconcile
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U reconcile -d reconcile"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  migrate:
+    <<: *backend
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        alembic upgrade head
+        if [ "${SEED_DEMO}" = 1 ]; then
+          case "${DEMO_TENANT}" in demo-*) python -m fixtures.seed --tenant "${DEMO_TENANT}" ;; *) exit 1 ;; esac
+        fi
+  api:
+    <<: *backend
+    restart: on-failure
+    environment:
+      <<: *environment
+      DEMO_FIXTURES_DIR: /app/fixtures/generated
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  worker:
+    <<: *backend
+    restart: on-failure
+    command: [python, -m, apps.worker.main]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  web:
+    build:
+      context: apps/web
+      args:
+        API_INTERNAL_URL: http://api:8000
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  pgdata:
+

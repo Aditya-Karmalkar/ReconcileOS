@@ -1,0 +1,5 @@
+name,tax_id,bank,status
+Aster Foundry,DEMO-ASTER,1402,APPROVED
+Juniper Components,DEMO-JUNIPER,9814,APPROVED
+Cobalt Fabrication,DEMO-COBALT,3705,APPROVED
+Northwind Industrial Supplies,DEMO-NORTHWIND,,APPROVED

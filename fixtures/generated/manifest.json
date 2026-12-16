@@ -1,0 +1,161 @@
+[
+  {
+    "file": "01-valid.pdf",
+    "label": "Valid digital invoice",
+    "outcome": "APPROVED",
+    "reasons": [],
+    "po_references": [
+      "PO-4101"
+    ],
+    "fixture_setup": null
+  },
+  {
+    "file": "02-missing-po-scan.pdf",
+    "label": "Scanned invoice with missing PO",
+    "outcome": "REVIEW_REQUIRED",
+    "reasons": [
+      "PO_REFERENCE"
+    ],
+    "po_references": [
+      "PO-4201",
+      "PO-4202"
+    ],
+    "fixture_setup": null
+  },
+  {
+    "file": "03-prior-75.pdf",
+    "label": "Prior allocation of 75 units",
+    "outcome": "REVIEW_REQUIRED",
+    "reasons": [
+      "APPROVAL_CAP"
+    ],
+    "po_references": [
+      "PO-4301"
+    ],
+    "fixture_setup": "Default policy holds this document. Demo seed uses a historical INR 100,000 cap."
+  },
+  {
+    "file": "04-cumulative-30.pdf",
+    "label": "30 units against 25 remaining",
+    "outcome": "BLOCKED",
+    "reasons": [
+      "PO_QUANTITY",
+      "PO_NET_VALUE"
+    ],
+    "po_references": [
+      "PO-4301"
+    ],
+    "fixture_setup": "Requires seeded prior allocation."
+  },
+  {
+    "file": "05-original.pdf",
+    "label": "Original shipment invoice",
+    "outcome": "APPROVED",
+    "reasons": [],
+    "po_references": [
+      "PO-4401"
+    ],
+    "fixture_setup": null
+  },
+  {
+    "file": "06-disguised.pdf",
+    "label": "Reformatted and renumbered duplicate",
+    "outcome": "REVIEW_REQUIRED",
+    "reasons": [
+      "SUSPECTED_DUPLICATE"
+    ],
+    "po_references": [
+      "PO-4401"
+    ],
+    "fixture_setup": "Upload 05-original.pdf first."
+  },
+  {
+    "file": "07-freight.pdf",
+    "label": "Invoice with unauthorized freight",
+    "outcome": "REVIEW_REQUIRED",
+    "reasons": [
+      "FREIGHT"
+    ],
+    "po_references": [
+      "PO-4501"
+    ],
+    "fixture_setup": null
+  },
+  {
+    "file": "08-corrected.pdf",
+    "label": "Corrected freight invoice",
+    "outcome": "APPROVED",
+    "reasons": [],
+    "po_references": [
+      "PO-4501"
+    ],
+    "fixture_setup": "Submit as a revision of 07-freight.pdf."
+  },
+  {
+    "file": "09-receipt-short.pdf",
+    "label": "Invoice exceeds posted receipts",
+    "outcome": "ON_HOLD",
+    "reasons": [
+      "GOODS_RECEIPT"
+    ],
+    "po_references": [
+      "PO-4601"
+    ],
+    "fixture_setup": null
+  },
+  {
+    "file": "10-wrong-total.pdf",
+    "label": "Incorrect grand total",
+    "outcome": "REVIEW_REQUIRED",
+    "reasons": [
+      "GRAND_TOTAL"
+    ],
+    "po_references": [
+      "PO-4701"
+    ],
+    "fixture_setup": null
+  },
+  {
+    "file": "11-exact-duplicate.pdf",
+    "label": "Identical bytes to original shipment",
+    "outcome": "BLOCKED",
+    "reasons": [
+      "DUPLICATE_FILE"
+    ],
+    "po_references": [
+      "PO-4401"
+    ],
+    "fixture_setup": "Upload 05-original.pdf first."
+  },
+  {
+    "file": "12-corrupt.pdf",
+    "label": "Corrupt PDF",
+    "outcome": "UPLOAD_REJECTED",
+    "reasons": [],
+    "po_references": [],
+    "fixture_setup": null
+  },
+  {
+    "file": "13-northwind-verified.pdf",
+    "label": "Northwind invoice with verified identity and unit",
+    "outcome": "APPROVED",
+    "reasons": [],
+    "po_references": [
+      "PO-DEMO-001"
+    ],
+    "fixture_setup": null
+  },
+  {
+    "file": "14-northwind-incomplete.pdf",
+    "label": "Northwind invoice with missing identity evidence",
+    "outcome": "ON_HOLD",
+    "reasons": [
+      "FIELD_TAX_ID",
+      "ITEM_UNIT"
+    ],
+    "po_references": [
+      "PO-DEMO-001"
+    ],
+    "fixture_setup": null
+  }
+]

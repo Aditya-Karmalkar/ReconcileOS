@@ -1,0 +1,10 @@
+reference,vendor_tax_id,currency,date,status,sku,description,unit,quantity,unit_price,tax_rate
+PO-4101,DEMO-ASTER,INR,2026-10-01,OPEN,BRK-100,Steel support bracket,EA,10,1000,
+PO-4201,DEMO-JUNIPER,INR,2026-10-01,OPEN,BRK-100,Steel support bracket,EA,20,1000,
+PO-4202,DEMO-JUNIPER,INR,2026-10-01,OPEN,BRK-100,Steel support bracket,EA,30,1000,
+PO-4301,DEMO-COBALT,INR,2026-10-01,OPEN,BRK-100,Steel support bracket,EA,100,1000,
+PO-4401,DEMO-ASTER,INR,2026-10-01,OPEN,BRK-100,Steel support bracket,EA,30,1000,
+PO-4501,DEMO-COBALT,INR,2026-10-01,OPEN,BRK-100,Steel support bracket,EA,10,1000,
+PO-4601,DEMO-COBALT,INR,2026-10-01,OPEN,BRK-100,Steel support bracket,EA,10,1000,
+PO-4701,DEMO-ASTER,INR,2026-10-01,OPEN,BRK-100,Steel support bracket,EA,20,1000,
+PO-DEMO-001,DEMO-NORTHWIND,INR,2026-10-01,OPEN,BRG-001,Industrial bearing,EA,10,1000,18

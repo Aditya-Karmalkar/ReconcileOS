@@ -1,0 +1,53 @@
+name: Verify ReconcileOS
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: reconcile
+          POSTGRES_PASSWORD: reconcile-ci
+          POSTGRES_DB: reconcile_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reconcile -d reconcile_test"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 'apps/api/requirements*.txt'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: python -m pip install -r apps/api/requirements-test.txt
+      - run: python -m pytest -q
+      - run: python -m pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://reconcile:reconcile-ci@127.0.0.1:5432/reconcile_test
+      - run: mkdir -p data && alembic upgrade head
+        env:
+          DATABASE_URL: sqlite:///data/ci-migration.db
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run lint && npm run typecheck && npm run build
+        working-directory: apps/web
+      - run: npx playwright install --with-deps chromium && npm run test:e2e
+        working-directory: apps/web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-failures
+          path: apps/web/test-results
+
