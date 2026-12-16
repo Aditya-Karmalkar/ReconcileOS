@@ -69,6 +69,8 @@ def make_engine(url=None):
     if not url:
         Path("data").mkdir(exist_ok=True)
         url = "sqlite:///data/reconcile.db"
+    if isinstance(url,str) and url.startswith(("postgres://","postgresql://")):
+        url = "postgresql+psycopg://" + url.split("://",1)[1]
     engine = create_engine(url, pool_pre_ping=True)
     if engine.dialect.name == "sqlite":
         from sqlalchemy import event
